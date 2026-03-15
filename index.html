@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина: Юный Финансист</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #8BC34A;
+            --accent-color: #FFC107;
+            --bg-color: #E8F5E9;
+            --text-color: #333;
+            --correct-color: #4CAF50;
+            --wrong-color: #FF5252;
+            --border-radius: 20px;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Фон с монетками и копилками */
+        body::before {
+            content: "🪙 🐷  🎒 🍦";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-size: 3rem;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+            letter-spacing: 100px;
+            line-height: 150px;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+
+        .quiz-container {
+            background: linear-gradient(180deg, #ffffff 0%, #F1F8E9 100%);
+            width: 100%;
+            max-width: 750px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.3), 
+                        0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 5px solid #8BC34A;
+            z-index: 1;
+        }
+
+        .quiz-container::before,
+        .quiz-container::after {
+            content: "🎓";
+            position: absolute;
+            font-size: 3rem;
+            z-index: 2;
+        }
+
+        .quiz-container::before { top: -20px; left: -20px; transform: rotate(-15deg); }
+        .quiz-container::after { bottom: -20px; right: -20px; transform: rotate(15deg); }
+
+        .header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 3px dashed #8BC34A;
+            position: relative;
+            background: linear-gradient(90deg, #DCEDC8 0%, #C5E1A5 50%, #DCEDC8 100%);
+        }
+
+        .header-decoration {
+            font-size: 3rem;
+            margin-bottom: 5px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.2rem;
+            color: #2E7D32;
+            text-shadow: 2px 2px 0px #C5E1A5;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #558B2F;
+            margin-bottom: 0;
+            font-weight: 600;
+        }
+
+        .timer-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #43A047 0%, #66BB6A 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(67, 160, 71, 0.4);
+            border: 2px solid white;
+        }
+
+        .timer-badge.urgent {
+            animation: pulse 1s infinite;
+            background: linear-gradient(135deg, #e53935 0%, #ef5350 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .question-area {
+            padding: 30px;
+            flex-grow: 1;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #ffffff 0%, #F9FBE7 100%);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            border: 3px solid #AED581;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.15);
+            animation: fadeIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: "❓";
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .question-number-badge {
+            display: inline-block;
+            background: #43A047;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin: 0;
+            color: #33691E;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            background: white;
+            border: 3px solid #C5E1A5;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-label::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+            background: #AED581;
+            transition: width 0.3s ease;
+        }
+
+        .option-label:hover {
+            border-color: #4CAF50;
+            background: linear-gradient(90deg, #F1F8E9 0%, white 100%);
+            transform: translateX(5px);
+        }
+
+        .option-label:hover::before {
+            width: 10px;
+        }
+
+        .option-label.selected {
+            border-color: #2E7D32;
+            background: linear-gradient(90deg, #DCEDC8 0%, white 100%);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            transform: scale(1.02);
+        }
+
+        .option-label.selected::before {
+            width: 10px;
+            background: #2E7D32;
+        }
+
+        .option-label.correct {
+            border-color: #4CAF50;
+            background: linear-gradient(90deg, #C8E6C9 0%, white 100%);
+        }
+
+        .option-label.wrong {
+            border-color: #FF5252;
+            background: linear-gradient(90deg: #FFCDD2 0%, white 100%);
+        }
+
+        .option-letter {
+            font-weight: bold;
+            margin-right: 20px;
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+            color: white;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+            flex-shrink: 0;
+        }
+
+        .option-label.selected .option-letter {
+            background: linear-gradient(135deg, #FFC107 0%, #FFA000 100%);
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        .footer {
+            padding: 25px;
+            background: linear-gradient(90deg, #DCEDC8 0%, #C5E1A5 50%, #DCEDC8 100%);
+            border-top: 3px dashed #AED581;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #558B2F;
+        }
+
+        .progress-bar {
+            height: 15px;
+            background: #C5E1A5;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #AED581;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #4CAF50 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: "🚀";
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #43A047 0%, #66BB6A 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(67, 160, 71, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-badge::before {
+            content: "🪙";
+            font-size: 1.4rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #43A047 0%, #66BB6A 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(67, 160, 71, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(67, 160, 71, 0.5);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(135deg, #BDBDBD 0%, #9E9E9E 100%);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+            animation: fadeIn 0.5s;
+            background: linear-gradient(180deg, #ffffff 0%, #F1F8E9 100%);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .results-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .results-screen h2 {
+            color: #2E7D32;
+            font-size: 2.2rem;
+            margin: 0 0 20px 0;
+            text-shadow: 2px 2px 0px #C5E1A5;
+        }
+
+        .score-display {
+            font-size: 4.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #43A047 0%, #FFC107 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            text-shadow: none;
+        }
+
+        .feedback-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            color: #33691E;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            border: 3px solid #AED581;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #43A047;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #558B2F;
+            margin-top: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: #4CAF50;
+            animation: fall 3s linear forwards;
+            z-index: 100;
+        }
+        
+        .confetti.coin {
+            background: #FFC107;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #FFA000;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-label { padding: 15px 18px; font-size: 1.1rem; }
+            .timer-badge { position: static; display: inline-block; margin-top: 15px; }
+            .header { padding: 20px 15px; }
+            .question-area { padding: 20px; }
+            .controls { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <div class="header-decoration">🎒 </div>
+        <h1>Викторина: Юный Финансист</h1>
+        <p class="subtitle">Проверь, как ты умеешь обращаться с деньгами!</p>
+        <div class="timer-badge" id="timer">⏱️ Время: 15:00</div>
+    </div>
+
+    <div id="quiz-content">
+        <div class="question-area">
+            <div class="question-card" id="question-card">
+                <span class="question-number-badge" id="question-badge">Вопрос 1</span>
+                <p class="question-text" id="question-text">Загрузка вопроса...</p>
+            </div>
+            
+            <div class="options-list" id="options-container"></div>
+        </div>
+
+        <div class="footer">
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>📊 Прогресс</span>
+                    <span id="progress-text">1 из 30</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="score-badge" id="score-display">0 монет</div>
+                <button class="btn" id="next-btn" disabled>➡️ Далее</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results-screen">
+        <div class="results-icon" id="results-icon">🏆</div>
+        <h2>Молодец! Тест завершен!</h2>
+        <div class="score-display" id="final-score">0</div>
+        <p class="feedback-text" id="feedback-text">Ты отлично справился!</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="correct-count">0</div>
+                <div class="stat-label">✅ Верно</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="wrong-count">0</div>
+                <div class="stat-label">❌ Ошибки</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy-rate">0%</div>
+                <div class="stat-label">📈 Успех</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="time-used">00:00</div>
+                <div class="stat-label">⏱️ Время</div>
+            </div>
+        </div>
+        
+        <button class="btn" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "💰 Для чего нужны деньги?",
+            options: ["Чтобы хвастаться перед друзьями", "Чтобы покупать товары и услуги", "Чтобы просто лежали в копилке"],
+            correct: 1
+        },
+        {
+            text: "🍦 Что из этого является «потребностью» (то, что нужно обязательно)?",
+            options: ["Новая игрушка", "Вкусное мороженое", "Еда и одежда"],
+            correct: 2
+        },
+        {
+            text: "🐷 Где лучше всего хранить свои накопления дома?",
+            options: ["Под подушкой", "В копилке или специальном ящике", "В кармане старых брюк"],
+            correct: 1
+        },
+        {
+            text: "🏦 Что такое банк?",
+            options: ["Магазин игрушек", "Организация, которая хранит деньги и выдает кредиты", "Школа для взрослых"],
+            correct: 1
+        },
+        {
+            text: "📱 Тебе позвонили и сказали: «Вы выиграли миллион! Назови код из СМС». Что делать?",
+            options: ["Срочно назвать код", "Ничего не говорить и положить трубку", "Попросить прислать деньги на карту"],
+            correct: 1
+        },
+        {
+            text: "🛒 Ты хочешь купить дорогую игрушку, но у тебя нет всей суммы. Что лучше сделать?",
+            options: ["Попросить родителей купить в долг", "Начать копить понемногу каждый день", "Расстроиться и плакать"],
+            correct: 1
+        },
+        {
+            text: " Если цена на шоколадку выросла с 50 до 60 рублей, это значит...",
+            options: ["Шоколад стал вкуснее", "Деньги немного обесценились (инфляция)", "Продавец просто жадный"],
+            correct: 1
+        },
+        {
+            text: "👨‍👩‍👧‍ Кто обычно составляет семейный бюджет?",
+            options: ["Только папа", "Только мама", "Все взрослые члены семьи вместе"],
+            correct: 2
+        },
+        {
+            text: "💳 Что такое банковская карта?",
+            options: ["Пластиковый ключ к твоим деньгам в банке", "Просто кусок пластика для игр", "Пропуск в школу"],
+            correct: 0
+        },
+        {
+            text: "🔒 Почему нельзя говорить никому свой ПИН-код от карты?",
+            options: ["Это секретная информация, как пароль", "Потому что так сказали", "Чтобы друзья не завидовали"],
+            correct: 0
+        },
+        {
+            text: " Ты получил 1000 рублей в подарок. Как разумнее поступить?",
+            options: ["Потратить всё за один день", "Часть потратить, а часть отложить", "Сразу забыть про эти деньги"],
+            correct: 1
+        },
+        {
+            text: "📺 Реклама говорит: «Купи сейчас, иначе не успеешь!». Нужно ли сразу бежать в магазин?",
+            options: ["Да, срочно!", "Нет, нужно подумать, нужно ли это тебе на самом деле", "Позвонить друзьям"],
+            correct: 1
+        },
+        {
+            text: "📓 Что такое бюджет?",
+            options: ["Список друзей", "План доходов и расходов", "Название мультика"],
+            correct: 1
+        },
+        {
+            text: " Что дешевле купить: одно яблоко в магазине у дома или килограмм яблок на рынке?",
+            options: ["Одно яблоко в магазине", "Килограмм на рынке (оптом дешевле)", "Одинаково"],
+            correct: 1
+        },
+        {
+            text: "🤝 Друг просит занять 100 рублей до завтра. Стоит ли давать?",
+            options: ["Дать, если ты уверен, что он вернет", "Не давать никогда", "Потребовать расписку у нотариуса"],
+            correct: 0
+        },
+        {
+            text: "🧹 Как школьник может заработать первые деньги легально?",
+            options: ["Помогать соседям или продавать старые вещи", "Найти кошелек на улице", "Попросить у прохожих"],
+            correct: 0
+        },
+        {
+            text: " Билет в кино стоит 300 рублей, а попкорн 200. Сколько нужно денег на всё?",
+            options: ["400 рублей", "500 рублей", "600 рублей"],
+            correct: 1
+        },
+        {
+            text: "📉 Если ты тратишь больше, чем у тебя есть, что происходит?",
+            options: ["Ты становишься богаче", "Появляются долги", "Ничего страшного"],
+            correct: 1
+        },
+        {
+            text: " Зачем нужно сравнивать цены в разных магазинах?",
+            options: ["Чтобы потратить больше времени", "Чтобы купить товар дешевле и сэкономить", "Это никому не нужно"],
+            correct: 1
+        },
+        {
+            text: "📱 Мобильная связь и интернет — это...",
+            options: ["Бесплатный подарок", "Ежемесячный расход (платеж)", "Разовая покупка"],
+            correct: 1
+        },
+        {
+            text: "🧸 У тебя много старых игрушек. Что с ними можно сделать?",
+            options: ["Выбросить", "Продать или подарить тем, кому они нужны", "Спрятать в шкаф навсегда"],
+            correct: 1
+        },
+        {
+            text: "🍕 Пицца стоит 500 рублей. Вы с другом решили купить её пополам. Сколько заплатит каждый?",
+            options: ["200 рублей", "250 рублей", "300 рублей"],
+            correct: 1
+        },
+        {
+            text: "💡 Выключать ли свет, когда выходишь из комнаты?",
+            options: ["Нет, пусть горит", "Да, чтобы сэкономить электричество и деньги семьи", "Только если темно"],
+            correct: 1
+        },
+        {
+            text: "📚 Учебники в школе...",
+            options: ["Нужно покупать каждый год новые", "Можно брать в библиотеке бесплатно", "Можно срисовывать у друга"],
+            correct: 1
+        },
+        {
+            text: "🎂 Ты хочешь устроить день рождения. Что нужно сделать сначала?",
+            options: ["Купить торт", "Посчитать, сколько денег есть у родителей", "Пригласить весь класс"],
+            correct: 1
+        },
+        {
+            text: "️ Компьютерная игра стоит 2000 рублей. Ты копишь по 200 рублей в неделю. Через сколько недель купишь?",
+            options: ["Через 5 недель", "Через 10 недель", "Через 20 недель"],
+            correct: 1
+        },
+        {
+            text: "🛍️ Что такое «скидка»?",
+            options: ["Увеличение цены", "Снижение цены на товар", "Подарок внутри упаковки"],
+            correct: 1
+        },
+        {
+            text: "🚌 Проезд в автобусе стоит 30 рублей. У тебя есть 100 рублей. На сколько поездок хватит?",
+            options: ["На 2 поездки", "На 3 поездки (и 10 рублей сдачи)", "На 4 поездки"],
+            correct: 1
+        },
+        {
+            text: "🎓 Зачем нужно учиться в школе?",
+            options: ["Чтобы получить хорошую профессию и зарабатывать", "Чтобы родители не ругались", "Чтобы не сидеть дома"],
+            correct: 0
+        },
+        {
+            text: "❤️ Самое главное богатство в жизни — это...",
+            options: ["Золотые слитки", "Здоровье, семья и друзья", "Дорогой телефон"],
+            correct: 1
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 900;
+    let initialTime = 900;
+    let timerInterval;
+    let selectedOptionIndex = null;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+
+    const questionTextEl = document.getElementById('question-text');
+    const questionBadgeEl = document.getElementById('question-badge');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const progressTextEl = document.getElementById('progress-text');
+    const timerEl = document.getElementById('timer');
+    const scoreDisplayEl = document.getElementById('score-display');
+    const quizContent = document.getElementById('quiz-content');
+    const resultsScreen = document.getElementById('results-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    const feedbackTextEl = document.getElementById('feedback-text');
+    const resultsIconEl = document.getElementById('results-icon');
+    const correctCountEl = document.getElementById('correct-count');
+    const wrongCountEl = document.getElementById('wrong-count');
+    const accuracyRateEl = document.getElementById('accuracy-rate');
+    const timeUsedEl = document.getElementById('time-used');
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        if (type === 'correct') {
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(500, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'wrong') {
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } else if (type === 'finish') {
+             oscillator.type = 'triangle';
+             oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+             oscillator.frequency.setValueAtTime(600, audioCtx.currentTime + 0.2);
+             oscillator.frequency.setValueAtTime(800, audioCtx.currentTime + 0.4);
+             gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+             gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+             oscillator.start();
+             oscillator.stop(audioCtx.currentTime + 1);
+        }
+    }
+
+    function createConfetti() {
+        const colors = ['#4CAF50', '#FFC107', '#8BC34A', '#FFEB3B', '#ffffff'];
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            if (Math.random() > 0.7) confetti.classList.add('coin');
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    }
+
+    function initQuiz() {
+        loadQuestion();
+        startTimer();
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                finishQuiz();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerEl.textContent = `⏱️ Время: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft < 60) {
+            timerEl.classList.add('urgent');
+        } else {
+            timerEl.classList.remove('urgent');
+        }
+    }
+
+    function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        
+        const card = document.getElementById('question-card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(-10px)';
+        
+        setTimeout(() => {
+            questionBadgeEl.textContent = `Вопрос ${currentQuestionIndex + 1}`;
+            questionTextEl.textContent = currentQuestion.text;
+            optionsContainer.innerHTML = '';
+            selectedOptionIndex = null;
+            nextBtn.disabled = true;
+            nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? "🎉 Завершить" : "➡️ Далее";
+            
+            const letters = ['А', 'Б', 'В'];
+            currentQuestion.options.forEach((option, index) => {
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                label.onclick = () => selectOption(index, label);
+                
+                const letterSpan = document.createElement('span');
+                letterSpan.className = 'option-letter';
+                letterSpan.textContent = letters[index];
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = option;
+                
+                label.appendChild(letterSpan);
+                label.appendChild(textSpan);
+                optionsContainer.appendChild(label);
+            });
+
+            const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+            progressTextEl.textContent = `${currentQuestionIndex + 1} из ${questions.length}`;
+
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 300);
+    }
+
+    function selectOption(index, labelElement) {
+        document.querySelectorAll('.option-label').forEach(el => {
+            el.classList.remove('selected');
+            el.classList.remove('correct');
+            el.classList.remove('wrong');
+        });
+        
+        labelElement.classList.add('selected');
+        selectedOptionIndex = index;
+        nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener('click', () => {
+        const currentQuestion = questions[currentQuestionIndex];
+        const isCorrect = selectedOptionIndex === currentQuestion.correct;
+        const selectedLabel = optionsContainer.children[selectedOptionIndex];
+
+        optionsContainer.children[currentQuestion.correct].classList.add('correct');
+        if (!isCorrect) {
+            selectedLabel.classList.add('wrong');
+            selectedLabel.classList.add('shake');
+        }
+
+        if (isCorrect) {
+            score += 10;
+            correctAnswers++;
+            playSound('correct');
+        } else {
+            score -= 5;
+            wrongAnswers++;
+            playSound('wrong');
+        }
+
+        scoreDisplayEl.textContent = `🪙 ${score} монет`;
+
+        setTimeout(() => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }, 1000);
+    });
+
+    function finishQuiz() {
+        clearInterval(timerInterval);
+        playSound('finish');
+        createConfetti();
+        
+        const savedScore = localStorage.getItem('kidsFinanceScore') || 0;
+        if (score > savedScore) {
+            localStorage.setItem('kidsFinanceScore', score);
+        }
+
+        quizContent.style.display = 'none';
+        resultsScreen.style.display = 'block';
+        finalScoreEl.textContent = score;
+
+        if (score >= 250) {
+            resultsIconEl.textContent = '🤑';
+            feedbackTextEl.textContent = "Вау! Ты настоящий финансовый гений!";
+        } else if (score >= 150) {
+            resultsIconEl.textContent = '🌟';
+            feedbackTextEl.textContent = "Отлично! Ты хорошо разбираешься в деньгах!";
+        } else if (score >= 50) {
+            resultsIconEl.textContent = '👍';
+            feedbackTextEl.textContent = "Неплохо! Но можно научиться ещё большему.";
+        } else {
+            resultsIconEl.textContent = '📚';
+            feedbackTextEl.textContent = "Попробуй ещё раз! Деньги любят внимательных.";
+        }
+
+        correctCountEl.textContent = correctAnswers;
+        wrongCountEl.textContent = wrongAnswers;
+        
+        const accuracy = Math.round((correctAnswers / questions.length) * 100);
+        accuracyRateEl.textContent = `${accuracy}%`;
+        
+        const timeUsed = initialTime - timeLeft;
+        const minutes = Math.floor(timeUsed / 60);
+        const seconds = timeUsed % 60;
+        timeUsedEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        timeLeft = 900;
+        correctAnswers = 0;
+        wrongAnswers = 0;
+        scoreDisplayEl.textContent = `🪙 0 монет`;
+        
+        quizContent.style.display = 'block';
+        resultsScreen.style.display = 'none';
+        
+        initQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
